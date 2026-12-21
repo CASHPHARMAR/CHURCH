@@ -10,6 +10,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useChurchData } from '../context/useChurchData';
+import { supabaseConfigError } from '../lib/supabase';
 import { CHURCH_INFO } from '../lib/churchData';
 import GalleryManager from '../components/admin/GalleryManager';
 import EventsManager from '../components/admin/EventsManager';
@@ -87,22 +88,27 @@ const Admin = () => {
             {!isSupabaseConfigured && (
               <div className="mb-6 p-4 rounded-lg bg-primary border border-accent/40 text-xs text-slate-200 space-y-2 leading-relaxed">
                 <p className="font-semibold text-accent">Supabase Setup Required</p>
-                <ol className="list-decimal list-inside space-y-1.5 text-slate-300">
-                  <li>
-                    Run <code className="text-white">supabase/schema.sql</code> in your
-                    Supabase project&apos;s SQL Editor.
-                  </li>
-                  <li>
-                    Add <code className="text-white">VITE_SUPABASE_URL</code> and{' '}
-                    <code className="text-white">VITE_SUPABASE_ANON_KEY</code> in your
-                    environment variables (Secrets).
-                  </li>
-                  <li>
-                    Create an admin user in Supabase Authentication &rarr; Users (e.g.{' '}
-                    <span className="text-white">{CHURCH_INFO.email}</span>) and add their
-                    user ID to <code className="text-white">public.admin_users</code>.
-                  </li>
-                </ol>
+                {supabaseConfigError && supabaseConfigError !== 'missing' ? (
+                  <p className="text-red-200">{supabaseConfigError}</p>
+                ) : (
+                  <ol className="list-decimal list-inside space-y-1.5 text-slate-300">
+                    <li>
+                      Add <code className="text-white">VITE_SUPABASE_URL</code> and{' '}
+                      <code className="text-white">VITE_SUPABASE_ANON_KEY</code> (your public
+                      publishable or anon key) in environment variables / Vercel settings, then
+                      redeploy.
+                    </li>
+                    <li>
+                      Run <code className="text-white">supabase/schema.sql</code> in your
+                      Supabase SQL Editor if you have not already.
+                    </li>
+                    <li>
+                      Ensure <code className="text-white">{CHURCH_INFO.email}</code> exists in
+                      Supabase Authentication &rarr; Users and in{' '}
+                      <code className="text-white">public.admin_users</code>.
+                    </li>
+                  </ol>
+                )}
               </div>
             )}
 
