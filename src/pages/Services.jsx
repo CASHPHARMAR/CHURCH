@@ -1,90 +1,169 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Clock, Users, Music, Book, Heart } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { Clock, Users, Music, Book, Heart, Globe, Sparkles, MapPin } from 'lucide-react';
+import { useChurchData } from '../context/useChurchData';
+import { CHURCH_INFO } from '../lib/churchData';
+
+const ICON_MAP = {
+  heart: Heart,
+  users: Users,
+  music: Music,
+  book: Book,
+  globe: Globe,
+  sparkles: Sparkles,
+};
 
 const Services = () => {
-    const ministries = [
-        { title: 'Kids Ministry', icon: <Heart />, desc: 'Nurturing faith in the next generation.' },
-        { title: 'Youth Group', icon: <Users />, desc: 'Empowering teens to live for Christ.' },
-        { title: 'Worship Team', icon: <Music />, desc: 'Leading the congregation in praise.' },
-        { title: 'Bible Study', icon: <Book />, desc: 'Deepening our understanding of Scripture.' },
-    ];
+  const { services, ministries, loadingData } = useChurchData();
 
-    return (
-        <div className="py-20">
-            <div className="container mx-auto px-4">
-                <div className="text-center mb-16">
-                    <h1 className="text-5xl font-bold mb-6">Our <span className="text-secondary">Services</span></h1>
-                    <p className="text-xl text-gray-400">Join us for worship and fellowship.</p>
-                </div>
+  const groupedServices = useMemo(() => {
+    const groups = new Map();
+    services.forEach((srv) => {
+      const key = srv.group_name || 'Weekly Services';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(srv);
+    });
+    return Array.from(groups.entries());
+  }, [services]);
 
-                {/* Service Times */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-                    <motion.div
-                        initial={{ opacity: 0, x: -30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        className="bg-slate-900 p-8 rounded-2xl border-l-4 border-secondary shadow-lg"
-                    >
-                        <div className="flex items-center mb-6">
-                            <Clock className="w-10 h-10 text-secondary mr-4" />
-                            <h2 className="text-3xl font-bold">Sunday Service</h2>
-                        </div>
-                        <div className="space-y-4 text-lg text-gray-300">
-                            <div className="flex justify-between border-b border-slate-800 pb-2">
-                                <span>Morning Worship</span>
-                                <span className="font-semibold text-white">10:00 AM</span>
-                            </div>
-                            <div className="flex justify-between border-b border-slate-800 pb-2">
-                                <span>Evening Service</span>
-                                <span className="font-semibold text-white">6:00 PM</span>
-                            </div>
-                        </div>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, x: 30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        className="bg-slate-900 p-8 rounded-2xl border-l-4 border-accent shadow-lg"
-                    >
-                        <div className="flex items-center mb-6">
-                            <Clock className="w-10 h-10 text-accent mr-4" />
-                            <h2 className="text-3xl font-bold">Midweek</h2>
-                        </div>
-                        <div className="space-y-4 text-lg text-gray-300">
-                            <div className="flex justify-between border-b border-slate-800 pb-2">
-                                <span>Wednesday Bible Study</span>
-                                <span className="font-semibold text-white">7:00 PM</span>
-                            </div>
-                            <div className="flex justify-between border-b border-slate-800 pb-2">
-                                <span>Friday Prayer Night</span>
-                                <span className="font-semibold text-white">8:00 PM</span>
-                            </div>
-                        </div>
-                    </motion.div>
-                </div>
-
-                {/* Ministries */}
-                <h2 className="text-3xl font-bold mb-10 text-center">Our Ministries</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {ministries.map((item, index) => (
-                        <motion.div
-                            key={item.title}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="bg-slate-800 p-6 rounded-xl hover:bg-slate-700 transition-colors text-center group"
-                        >
-                            <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 text-secondary group-hover:scale-110 transition-transform">
-                                {item.icon}
-                            </div>
-                            <h3 className="text-xl font-semibold mb-2">{item.title}</h3>
-                            <p className="text-gray-400">{item.desc}</p>
-                        </motion.div>
-                    ))}
-                </div>
-            </div>
+  return (
+    <div className="bg-primary">
+      {/* Page Header */}
+      <section className="py-16 md:py-24 border-b border-white/10 bg-surface-deep">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-3">
+            Gather With Us
+          </p>
+          <h1 className="font-display text-4xl md:text-5xl font-semibold text-white mb-5">
+            Services & Ministries
+          </h1>
+          <p className="text-base md:text-lg text-slate-300 max-w-2xl leading-relaxed flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-accent" />
+              {CHURCH_INFO.fullAddress}
+            </span>
+          </p>
         </div>
-    );
+      </section>
+
+      {/* Service Schedule */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          {loadingData ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {[0, 1].map((i) => (
+                <div
+                  key={i}
+                  className="h-52 rounded-xl bg-surface border border-white/10 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : groupedServices.length === 0 ? (
+            <div className="rounded-xl border border-white/10 bg-surface p-12 text-center">
+              <Clock className="w-9 h-9 text-accent mx-auto mb-4" />
+              <h2 className="font-display text-2xl font-semibold text-white mb-2">
+                Service Times Updating
+              </h2>
+              <p className="text-slate-300 text-sm max-w-md mx-auto mb-6">
+                No services are currently listed. Please check back shortly or contact our
+                office for this week&apos;s gathering schedule.
+              </p>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] rounded-lg bg-secondary hover:bg-secondary-hover text-white text-sm font-semibold transition-colors"
+              >
+                Contact Us
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {groupedServices.map(([groupName, items]) => (
+                <div
+                  key={groupName}
+                  className="bg-surface rounded-xl border border-white/10 p-7 md:p-8"
+                >
+                  <div className="flex items-center gap-3 pb-5 mb-2 border-b border-white/10">
+                    <span className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-accent shrink-0">
+                      <Clock className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold text-white">
+                        {groupName}
+                      </h2>
+                      <p className="text-xs text-slate-400 tabular-nums">
+                        {items.length} {items.length === 1 ? 'gathering' : 'gatherings'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-white/10">
+                    {items.map((srv) => (
+                      <div key={srv.id} className="py-5 flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <h3 className="font-sans text-base font-semibold text-white">
+                            {srv.name}
+                          </h3>
+                          {srv.day_label && (
+                            <p className="text-xs text-slate-400 mt-0.5">{srv.day_label}</p>
+                          )}
+                          {srv.description && (
+                            <p className="text-sm text-slate-300 mt-2 leading-relaxed">
+                              {srv.description}
+                            </p>
+                          )}
+                        </div>
+                        <span className="font-semibold text-sm text-accent whitespace-nowrap shrink-0 tabular-nums pt-0.5">
+                          {srv.time_label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Ministries */}
+      {ministries.length > 0 && (
+        <section className="py-20 bg-surface border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-5 md:px-8">
+            <div className="mb-12">
+              <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-2">
+                Get Involved
+              </p>
+              <h2 className="font-display text-3xl md:text-4xl font-semibold text-white">
+                Our Ministries
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {ministries.map((item) => {
+                const Icon = ICON_MAP[item.icon_name] || Heart;
+                return (
+                  <div
+                    key={item.id}
+                    className="bg-primary rounded-xl border border-white/10 p-6 flex flex-col"
+                  >
+                    <span className="w-11 h-11 rounded-lg bg-surface flex items-center justify-center text-accent mb-5">
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <h3 className="font-sans text-base font-semibold text-white mb-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
 };
 
 export default Services;

@@ -1,115 +1,285 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Calendar } from 'lucide-react';
-import Button from '../components/Button';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Calendar, MapPin, Play, Clock } from 'lucide-react';
+import { useChurchData } from '../context/useChurchData';
+import { CHURCH_ASSETS, CHURCH_INFO } from '../lib/churchData';
+import { formatEventDate, getVideoEmbedInfo } from '../lib/mediaUtils';
+import MediaImage from '../components/MediaImage';
 
 const Home = () => {
-    return (
-        <div className="overflow-hidden">
-            {/* Hero Section */}
-            <section className="relative h-screen flex items-center justify-center overflow-hidden">
-                {/* Background with Overlay */}
-                <div className="absolute inset-0 z-0">
-                    <div className="absolute inset-0 bg-gradient-to-b from-primary/80 via-primary/60 to-primary z-10"></div>
-                    <img
-                        src="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?ixlib=rb-4.0.3&auto=format&fit=crop&w=2073&q=80"
-                        alt="Worship Background"
-                        className="w-full h-full object-cover"
-                    />
-                </div>
+  const { services, events, gallery } = useChurchData();
+  const nextEvent = events[0] || null;
+  const featuredMedia = gallery.slice(0, 3);
+  const topServices = services.slice(0, 3);
 
-                {/* Content */}
-                <div className="container mx-auto px-4 relative z-20 text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                    >
-                        <h2 className="text-accent font-semibold tracking-widest mb-4 uppercase">Welcome to Upper Room</h2>
-                        <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-                            Empowered by Spirit.<br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-white">
-                                United in Purpose.
-                            </span>
-                        </h1>
-                        <p className="text-xl md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                            Where Prayer Meets Power. Join us for a life-changing experience in God's presence.
-                        </p>
-                        <div className="flex flex-col md:flex-row items-center justify-center gap-4">
-                            <Button variant="primary" className="flex items-center">
-                                Join Us This Sunday <ArrowRight className="ml-2 w-5 h-5" />
-                            </Button>
-                            <Button variant="outline">
-                                Watch Sermons
-                            </Button>
-                        </div>
-                    </motion.div>
-                </div>
-
-                {/* Floating Elements (3D Effect) */}
-                <motion.div
-                    animate={{ y: [0, -20, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute bottom-10 left-10 hidden md:block z-10"
-                >
-                    <div className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/20 shadow-xl">
-                        <div className="flex items-center space-x-4">
-                            <div className="bg-secondary p-3 rounded-full">
-                                <Calendar className="text-white w-6 h-6" />
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-300">Next Service</p>
-                                <p className="font-bold">Sunday, 10:00 AM</p>
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
-            </section>
-
-            {/* Welcome Section */}
-            <section className="py-24 relative">
-                <div className="container mx-auto px-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-                        <motion.div
-                            initial={{ opacity: 0, x: -50 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8 }}
-                        >
-                            <div className="relative">
-                                <div className="absolute -inset-4 bg-gradient-to-r from-secondary to-accent rounded-2xl opacity-20 blur-lg"></div>
-                                <img
-                                    src="https://images.unsplash.com/photo-1510590337019-5ef2d3977e2e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80"
-                                    alt="Community"
-                                    className="relative rounded-2xl shadow-2xl transform hover:scale-[1.02] transition-transform duration-500"
-                                />
-                                <div className="absolute -bottom-10 -right-10 bg-primary p-8 rounded-2xl border border-white/10 shadow-xl hidden md:block">
-                                    <p className="text-4xl font-bold text-secondary mb-2">2013</p>
-                                    <p className="text-gray-400">Temple Dedicated</p>
-                                </div>
-                            </div>
-                        </motion.div>
-
-                        <motion.div
-                            initial={{ opacity: 0, x: 50 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8 }}
-                        >
-                            <h2 className="text-4xl font-bold mb-6">A Vibrant, Spirit-Filled Community</h2>
-                            <p className="text-gray-400 text-lg mb-6 leading-relaxed">
-                                Assemblies Of God (UPPER ROOM) is a vibrant, Spirit-filled Christian community rooted in the Pentecostal tradition. We are dedicated to prayer, worship, evangelism, and community.
-                            </p>
-                            <p className="text-gray-400 text-lg mb-8 leading-relaxed">
-                                Our mission is to empower believers to live out their faith with purpose and passion. Whether you are new to faith or looking for a home, there is a place for you here.
-                            </p>
-                            <Button variant="outline">Learn More About Us</Button>
-                        </motion.div>
-                    </div>
-                </div>
-            </section>
+  return (
+    <div className="bg-primary">
+      {/* Hero Section */}
+      <section className="relative min-h-[82vh] md:min-h-[88vh] flex items-end md:items-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img
+            src={CHURCH_ASSETS.heroWorship}
+            alt="Worship service inside Assemblies Of God Upper Room"
+            className="w-full h-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/70 to-primary/45" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/40 to-transparent" />
         </div>
-    );
+
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 md:px-8 pt-24 pb-16 md:py-24">
+          <div className="max-w-2xl">
+            <p className="text-xs md:text-sm font-medium tracking-[0.18em] uppercase text-accent mb-4">
+              Assemblies Of God · Amasaman, Ashalaja
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-[1.12] mb-6">
+              Empowered by Spirit. United in Purpose.
+            </h1>
+            <p className="text-base md:text-lg text-slate-200 leading-relaxed mb-9 max-w-xl">
+              Where prayer meets power. Join our congregation in Ashalaja for heartfelt
+              worship, faithful teaching, and a loving community rooted in Christ.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to="/services"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[48px] rounded-lg bg-secondary hover:bg-secondary-hover text-white text-sm font-semibold whitespace-nowrap transition-colors"
+              >
+                Join Us This Sunday
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[48px] rounded-lg border border-white/30 text-white hover:border-accent hover:text-accent text-sm font-semibold whitespace-nowrap transition-colors"
+              >
+                Plan Your Visit
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Operational Utility Strip */}
+      <section className="bg-surface-deep border-y border-white/10">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 py-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-4 items-start md:items-center">
+            {topServices.length > 0 ? (
+              topServices.map((srv) => (
+                <div key={srv.id} className="md:border-r md:border-white/10 md:pr-4 last:border-r-0">
+                  <p className="text-xs text-accent font-medium mb-1">{srv.group_name}</p>
+                  <p className="text-sm font-semibold text-white">{srv.name}</p>
+                  <p className="text-xs text-slate-300 tabular-nums mt-0.5 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    {srv.day_label ? `${srv.day_label} · ${srv.time_label}` : srv.time_label}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <div className="md:col-span-3 text-sm text-slate-300">
+                Service times are being updated. Check back soon or contact our church office.
+              </div>
+            )}
+            <div className="md:pl-2">
+              <p className="text-xs text-accent font-medium mb-1">Location</p>
+              <p className="text-sm font-semibold text-white">{CHURCH_INFO.addressLine1}</p>
+              <p className="text-xs text-slate-300 mt-0.5 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                {CHURCH_INFO.addressLine2}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Welcome Editorial Split */}
+      <section className="py-20 md:py-28">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+            <div className="lg:col-span-6">
+              <div className="h-full min-h-[300px] lg:min-h-[420px] rounded-xl overflow-hidden border border-white/10">
+                <MediaImage
+                  src={CHURCH_ASSETS.fellowship}
+                  alt="Church family greeting each other in fellowship"
+                  className="w-full h-full object-cover"
+                  fallbackTitle="Upper Room Fellowship"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-3">
+                Welcome Home
+              </p>
+              <h2 className="font-display text-3xl md:text-4xl font-semibold text-white leading-tight mb-6">
+                A Vibrant, Spirit-Filled Community
+              </h2>
+              <p className="text-slate-300 text-base leading-relaxed mb-5 max-w-prose">
+                Assemblies Of God (Upper Room) is a Spirit-filled Christian family rooted in
+                the Pentecostal tradition. We gather to seek God in prayer, lift His name in
+                worship, grow in the Word, and care for our neighbors across Amasaman and
+                Ashalaja.
+              </p>
+              <p className="text-slate-300 text-base leading-relaxed mb-8 max-w-prose">
+                Whether you are exploring faith for the first time or looking for a church
+                home for your family, our doors and hearts are open to you.
+              </p>
+              <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-white/10">
+                <div>
+                  <p className="font-display text-2xl font-semibold text-accent tabular-nums">
+                    2013
+                  </p>
+                  <p className="text-xs text-slate-400">Temple Dedicated</p>
+                </div>
+                <div className="w-px h-10 bg-white/10" aria-hidden="true" />
+                <div>
+                  <p className="font-display text-2xl font-semibold text-accent tabular-nums">
+                    {services.length}
+                  </p>
+                  <p className="text-xs text-slate-400">Weekly Gatherings</p>
+                </div>
+                <div className="ml-auto">
+                  <Link
+                    to="/about"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-white transition-colors"
+                  >
+                    Our Story & Beliefs
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Upcoming Event */}
+      {nextEvent && (
+        <section className="py-16 md:py-24 bg-surface border-y border-white/10">
+          <div className="max-w-7xl mx-auto px-5 md:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-2">
+                  Featured Gathering
+                </p>
+                <h2 className="font-display text-3xl md:text-4xl font-semibold text-white">
+                  Upcoming Event
+                </h2>
+              </div>
+              <Link
+                to="/events"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-white transition-colors"
+              >
+                View All Events
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch bg-primary rounded-xl border border-white/10 overflow-hidden">
+              <div className="lg:col-span-5 min-h-[260px] lg:min-h-[340px]">
+                <MediaImage
+                  src={nextEvent.image_url || CHURCH_ASSETS.heroWorship}
+                  alt={nextEvent.title}
+                  className="w-full h-full object-cover"
+                  fallbackTitle={nextEvent.title}
+                />
+              </div>
+              <div className="lg:col-span-7 p-7 md:p-10 flex flex-col justify-center">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-accent font-medium mb-3 tabular-nums">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5" />
+                    {formatEventDate(nextEvent.event_date).full}
+                  </span>
+                  <span aria-hidden="true" className="text-slate-500">·</span>
+                  <span>{nextEvent.event_time}</span>
+                </div>
+                <h3 className="font-display text-2xl md:text-3xl font-semibold text-white mb-4">
+                  {nextEvent.title}
+                </h3>
+                <p className="text-slate-300 leading-relaxed mb-6 max-w-prose">
+                  {nextEvent.description}
+                </p>
+                <p className="text-sm text-slate-300 flex items-center gap-2 mb-7">
+                  <MapPin className="w-4 h-4 text-accent shrink-0" />
+                  {nextEvent.location}
+                </p>
+                <div>
+                  <Link
+                    to="/events"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] rounded-lg border border-accent/60 text-accent hover:bg-accent hover:text-primary text-sm font-semibold transition-colors"
+                  >
+                    See Event Details
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Gallery Preview */}
+      {featuredMedia.length > 0 && (
+        <section className="py-20 md:py-24">
+          <div className="max-w-7xl mx-auto px-5 md:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-2">
+                  Life at Upper Room
+                </p>
+                <h2 className="font-display text-3xl md:text-4xl font-semibold text-white">
+                  From Our Gallery
+                </h2>
+              </div>
+              <Link
+                to="/gallery"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-white transition-colors"
+              >
+                Explore Full Gallery
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredMedia.map((item) => {
+                const isVideo = item.media_type === 'video';
+                const embedInfo = isVideo ? getVideoEmbedInfo(item.media_url) : null;
+                const thumb = isVideo
+                  ? item.thumbnail_url || embedInfo?.thumbnailUrl || CHURCH_ASSETS.heroWorship
+                  : item.media_url;
+                return (
+                  <Link
+                    key={item.id}
+                    to="/gallery"
+                    className="group block rounded-xl overflow-hidden border border-white/10 bg-surface"
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <MediaImage
+                        src={thumb}
+                        alt={item.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        fallbackTitle={item.title}
+                      />
+                      {isVideo && (
+                        <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
+                          <span className="w-12 h-12 rounded-full bg-secondary/95 text-white flex items-center justify-center shadow-lg">
+                            <Play className="w-5 h-5 ml-0.5" fill="currentColor" />
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <p className="text-xs text-slate-400 mb-1">
+                        {item.category} · {isVideo ? 'Video' : 'Photo'}
+                      </p>
+                      <h3 className="font-sans text-base font-semibold text-white group-hover:text-accent transition-colors truncate">
+                        {item.title}
+                      </h3>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
 };
 
 export default Home;

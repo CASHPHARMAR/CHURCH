@@ -1,95 +1,161 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Heart, Globe, BookOpen, Users, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Heart, Globe, BookOpen, Users, Star, ArrowRight } from 'lucide-react';
+import { CHURCH_ASSETS } from '../lib/churchData';
+import MediaImage from '../components/MediaImage';
+
+const VALUES = [
+  {
+    icon: Heart,
+    title: 'Prayer',
+    desc: 'We believe in the power of persistent, faithful prayer to transform lives and communities.',
+  },
+  {
+    icon: Globe,
+    title: 'Evangelism',
+    desc: 'Sharing the good news of Jesus Christ with compassion across Amasaman, Ashalaja, and beyond.',
+  },
+  {
+    icon: BookOpen,
+    title: 'Worship',
+    desc: 'Expressing our devotion to God through sincere, Spirit-filled praise and grounded teaching.',
+  },
+  {
+    icon: Users,
+    title: 'Community',
+    desc: 'Building supportive, multi-generational relationships within the body of Christ.',
+  },
+  {
+    icon: Star,
+    title: 'Excellence',
+    desc: 'Serving with integrity, care, and dedication in everything we do for the glory of God.',
+  },
+];
 
 const About = () => {
-    const values = [
-        { icon: <Heart className="w-8 h-8" />, title: 'Prayer', desc: 'We believe in the power of prayer to change lives and situations.' },
-        { icon: <Globe className="w-8 h-8" />, title: 'Evangelism', desc: 'Sharing the good news of Jesus Christ with our community and the world.' },
-        { icon: <BookOpen className="w-8 h-8" />, title: 'Worship', desc: 'Expressing our love and awe for God through spirit-filled worship.' },
-        { icon: <Users className="w-8 h-8" />, title: 'Community', desc: 'Building strong, supportive relationships within the body of Christ.' },
-        { icon: <Star className="w-8 h-8" />, title: 'Excellence', desc: 'Doing all things well for the glory of God.' },
-    ];
+  return (
+    <div className="bg-primary">
+      {/* Page Header */}
+      <section className="py-16 md:py-24 border-b border-white/10 bg-surface-deep">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-3">
+            Who We Are
+          </p>
+          <h1 className="font-display text-4xl md:text-5xl font-semibold text-white mb-5 max-w-3xl">
+            About Upper Room
+          </h1>
+          <p className="text-base md:text-lg text-slate-300 max-w-2xl leading-relaxed">
+            Discover our heritage, our mission in Amasaman, Ashalaja, and the values that
+            shape our worship and service.
+          </p>
+        </div>
+      </section>
 
-    return (
-        <div className="py-20 overflow-hidden">
-            {/* Header */}
-            <div className="container mx-auto px-4 mb-20 text-center">
-                <motion.h1
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-5xl font-bold mb-6"
-                >
-                    About <span className="text-secondary">Us</span>
-                </motion.h1>
-                <p className="text-xl text-gray-400 max-w-3xl mx-auto">
-                    Discover who we are, where we come from, and where we are going.
+      {/* History Section */}
+      <section className="py-20 md:py-24">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-3">
+                Our Story
+              </p>
+              <h2 className="font-display text-3xl md:text-4xl font-semibold text-white mb-6">
+                Rooted in Prayer and the Pentecostal Heritage
+              </h2>
+              <div className="space-y-4 text-slate-300 text-base leading-relaxed max-w-prose">
+                <p>
+                  Assemblies Of God (Upper Room) traces its roots to the global Pentecostal
+                  movement — a revival centered on living faith, the authority of Scripture,
+                  and a personal encounter with God through the Holy Spirit.
                 </p>
+                <p>
+                  The name &ldquo;Upper Room&rdquo; echoes Acts 2, where the disciples waited
+                  together in earnest prayer and were filled with the Holy Spirit. That moment
+                  continues to define who we are: a place where prayer meets power.
+                </p>
+                <p>
+                  In 2013, we celebrated a milestone with the dedication of our sanctuary in
+                  Amasaman, Ashalaja. Today our temple stands as a testimony to God&apos;s
+                  faithfulness and a welcoming home for families across the community.
+                </p>
+              </div>
             </div>
 
-            {/* History Section */}
-            <section className="container mx-auto px-4 mb-24">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <motion.div
-                        initial={{ opacity: 0, x: -50 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                    >
-                        <h2 className="text-3xl font-bold mb-6 text-accent">Our History</h2>
-                        <div className="prose prose-invert prose-lg text-gray-300">
-                            <p className="mb-4">
-                                Assemblies Of God (UPPER ROOM) traces its roots to the global Pentecostal movement, a revival that emphasized the direct experience of God through the Holy Spirit.
-                            </p>
-                            <p className="mb-4">
-                                The name "Upper Room" echoes the biblical event in Acts 2, where the disciples waited in prayer and were filled with the Holy Spirit. This historical echo defines our identity as a place where prayer meets power.
-                            </p>
-                            <p>
-                                In 2013, we celebrated a major milestone with the dedication of our temple in New York. This building stands as a testament to God's faithfulness and a hub for our ministry to the city.
-                            </p>
-                        </div>
-                    </motion.div>
-                    <motion.div
-                        initial={{ opacity: 0, x: 50 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="relative"
-                    >
-                        <div className="absolute inset-0 bg-secondary/20 transform rotate-3 rounded-2xl"></div>
-                        <img
-                            src="https://images.unsplash.com/photo-1478147427282-58a87a120781?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80"
-                            alt="Church History"
-                            className="relative rounded-2xl shadow-2xl transform -rotate-3 hover:rotate-0 transition-transform duration-500"
-                        />
-                    </motion.div>
-                </div>
-            </section>
+            <div className="lg:col-span-6">
+              <div className="h-full min-h-[300px] lg:min-h-[420px] rounded-xl overflow-hidden border border-white/10">
+                <MediaImage
+                  src={CHURCH_ASSETS.historyBible}
+                  alt="Open Bible resting on a wooden pulpit in morning light"
+                  className="w-full h-full object-cover"
+                  fallbackTitle="Rooted in Scripture"
+                />
+              </div>
+            </div>
+          </div>
 
-            {/* Values Section */}
-            <section className="bg-slate-900 py-20">
-                <div className="container mx-auto px-4">
-                    <h2 className="text-3xl font-bold mb-12 text-center">Our Core Values</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8">
-                        {values.map((value, index) => (
-                            <motion.div
-                                key={value.title}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: index * 0.1 }}
-                                className="bg-primary p-6 rounded-xl border border-slate-800 hover:border-secondary/50 transition-colors group text-center"
-                            >
-                                <div className="bg-slate-800 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-secondary group-hover:text-white transition-colors">
-                                    {value.icon}
-                                </div>
-                                <h3 className="text-xl font-semibold mb-2">{value.title}</h3>
-                                <p className="text-gray-400 text-sm">{value.desc}</p>
-                            </motion.div>
-                        ))}
-                    </div>
-                </div>
-            </section>
+          {/* Pull Quote */}
+          <figure className="my-20 py-10 border-y border-white/10 text-center max-w-3xl mx-auto">
+            <blockquote className="font-display italic text-2xl md:text-3xl text-white leading-snug mb-4">
+              &ldquo;All of them were filled with the Holy Spirit and began to speak in other
+              tongues as the Spirit enabled them.&rdquo;
+            </blockquote>
+            <figcaption className="text-xs tracking-[0.14em] uppercase text-accent">
+              Acts 2:4 · Our Founding Inspiration
+            </figcaption>
+          </figure>
         </div>
-    );
+      </section>
+
+      {/* Core Values */}
+      <section className="py-20 bg-surface border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <div className="mb-12">
+            <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-2">
+              What Guides Us
+            </p>
+            <h2 className="font-display text-3xl md:text-4xl font-semibold text-white">
+              Our Core Values
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            {VALUES.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="bg-primary p-6 rounded-xl border border-white/10 flex flex-col"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-accent">
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <span className="text-xs text-slate-400 tabular-nums">
+                      0{idx + 1}
+                    </span>
+                  </div>
+                  <h3 className="font-sans text-base font-semibold text-white mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-slate-300 leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-12 text-center">
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 px-7 py-3 min-h-[48px] rounded-lg bg-secondary hover:bg-secondary-hover text-white text-sm font-semibold transition-colors"
+            >
+              See Service Times
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 };
 
 export default About;

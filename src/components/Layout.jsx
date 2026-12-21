@@ -3,15 +3,13 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 
 const Layout = ({ children }) => {
-    return (
-        <div className="min-h-screen flex flex-col bg-primary text-white overflow-x-hidden">
-            <Navbar />
-            <main className="flex-grow pt-16">
-                {children}
-            </main>
-            <Footer />
-        </div>
-    );
+  return (
+    <div className="min-h-screen flex flex-col bg-primary text-slate-50 overflow-x-clip">
+      <Navbar />
+      <main className="flex-grow pt-16 md:pt-[72px]">{children}</main>
+      <Footer />
+    </div>
+  );
 };
 
 export default Layout;

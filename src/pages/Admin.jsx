@@ -1,0 +1,266 @@
+import React, { useState } from 'react';
+import {
+  Lock,
+  LogOut,
+  Image as ImageIcon,
+  Calendar,
+  Clock,
+  Mail,
+  RefreshCw,
+  AlertCircle,
+} from 'lucide-react';
+import { useChurchData } from '../context/useChurchData';
+import { CHURCH_INFO } from '../lib/churchData';
+import GalleryManager from '../components/admin/GalleryManager';
+import EventsManager from '../components/admin/EventsManager';
+import ServicesManager from '../components/admin/ServicesManager';
+import MessagesManager from '../components/admin/MessagesManager';
+import Button from '../components/Button';
+
+const TABS = [
+  { id: 'gallery', label: 'Gallery', icon: ImageIcon },
+  { id: 'events', label: 'Events', icon: Calendar },
+  { id: 'services', label: 'Services', icon: Clock },
+  { id: 'messages', label: 'Messages', icon: Mail },
+];
+
+const Admin = () => {
+  const {
+    services,
+    ministries,
+    events,
+    gallery,
+    refreshAll,
+    session,
+    isAdmin,
+    authLoading,
+    isSupabaseConfigured,
+    signIn,
+    signOut,
+  } = useChurchData();
+
+  const [activeTab, setActiveTab] = useState('gallery');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    setSigningIn(true);
+    try {
+      await signIn(email, password);
+      setPassword('');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-[65vh] flex items-center justify-center bg-primary">
+        <p className="text-sm text-slate-300">Checking session...</p>
+      </div>
+    );
+  }
+
+  // Unauthenticated or unconfigured view
+  if (!session || !isAdmin) {
+    return (
+      <div className="bg-primary min-h-[75vh] py-16 md:py-24">
+        <div className="max-w-lg mx-auto px-5">
+          <div className="bg-surface border border-white/10 rounded-xl p-7 md:p-9">
+            <div className="w-11 h-11 rounded-lg bg-primary border border-white/10 flex items-center justify-center text-accent mb-5">
+              <Lock className="w-5 h-5" />
+            </div>
+            <h1 className="font-display text-3xl font-semibold text-white mb-2">
+              Admin Portal
+            </h1>
+            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
+              Sign in with your Supabase administrator account to upload gallery photos and
+              videos, manage events, update service times, and read messages.
+            </p>
+
+            {!isSupabaseConfigured && (
+              <div className="mb-6 p-4 rounded-lg bg-primary border border-accent/40 text-xs text-slate-200 space-y-2 leading-relaxed">
+                <p className="font-semibold text-accent">Supabase Setup Required</p>
+                <ol className="list-decimal list-inside space-y-1.5 text-slate-300">
+                  <li>
+                    Run <code className="text-white">supabase/schema.sql</code> in your
+                    Supabase project&apos;s SQL Editor.
+                  </li>
+                  <li>
+                    Add <code className="text-white">VITE_SUPABASE_URL</code> and{' '}
+                    <code className="text-white">VITE_SUPABASE_ANON_KEY</code> in your
+                    environment variables (Secrets).
+                  </li>
+                  <li>
+                    Create an admin user in Supabase Authentication &rarr; Users (e.g.{' '}
+                    <span className="text-white">{CHURCH_INFO.email}</span>) and add their
+                    user ID to <code className="text-white">public.admin_users</code>.
+                  </li>
+                </ol>
+              </div>
+            )}
+
+            {authError && (
+              <div
+                role="alert"
+                className="mb-5 flex items-start gap-2.5 p-3.5 rounded-lg text-sm bg-red-950/50 border border-red-500/40 text-red-100"
+              >
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSignIn} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="block text-xs font-medium text-slate-300 mb-2"
+                >
+                  Admin Email
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={CHURCH_INFO.email}
+                  className="w-full bg-primary border border-white/15 rounded-lg px-4 py-3 text-sm text-white placeholder-slate-400 focus:border-accent"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-medium text-slate-300 mb-2"
+                >
+                  Password
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full bg-primary border border-white/15 rounded-lg px-4 py-3 text-sm text-white placeholder-slate-400 focus:border-accent"
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={signingIn || !isSupabaseConfigured}
+                className="w-full mt-2"
+              >
+                {signingIn ? 'Signing In...' : 'Sign In'}
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-primary min-h-[80vh]">
+      {/* Admin Header */}
+      <section className="py-10 bg-surface-deep border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div>
+            <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-1">
+              Content Management
+            </p>
+            <h1 className="font-display text-3xl md:text-4xl font-semibold text-white">
+              Admin Dashboard
+            </h1>
+            <p className="text-xs text-slate-400 mt-1">Signed in as {session.user?.email}</p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="sm" onClick={refreshAll}>
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh
+            </Button>
+            <Button variant="danger" size="sm" onClick={signOut}>
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </Button>
+          </div>
+        </div>
+
+        {/* Summary Counts */}
+        <div className="max-w-7xl mx-auto px-5 md:px-8 mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: 'Gallery Photos', value: gallery.filter((g) => g.media_type === 'image').length },
+            { label: 'Gallery Videos', value: gallery.filter((g) => g.media_type === 'video').length },
+            { label: 'Events', value: events.length },
+            { label: 'Services', value: services.length },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="bg-primary border border-white/10 rounded-lg px-4 py-3.5"
+            >
+              <p className="text-xs text-slate-400">{stat.label}</p>
+              <p className="font-display text-2xl font-semibold text-white tabular-nums mt-0.5">
+                {stat.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Tabs */}
+      <div className="border-b border-white/10 bg-surface-deep/60">
+        <div className="max-w-7xl mx-auto px-5 md:px-8 flex items-center gap-2 overflow-x-auto py-2">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-secondary text-white'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      <section className="py-10 md:py-12">
+        <div className="max-w-7xl mx-auto px-5 md:px-8">
+          {activeTab === 'gallery' && (
+            <GalleryManager items={gallery} onChanged={refreshAll} />
+          )}
+          {activeTab === 'events' && (
+            <EventsManager events={events} onChanged={refreshAll} />
+          )}
+          {activeTab === 'services' && (
+            <ServicesManager
+              services={services}
+              ministries={ministries}
+              onChanged={refreshAll}
+            />
+          )}
+          {activeTab === 'messages' && <MessagesManager />}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default Admin;

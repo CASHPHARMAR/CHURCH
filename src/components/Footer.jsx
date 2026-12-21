@@ -1,77 +1,130 @@
 import React from 'react';
-import { Facebook, Instagram, Youtube, Mail, MapPin, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Facebook, Instagram, Mail, MapPin, Lock } from 'lucide-react';
 import { FaTiktok } from 'react-icons/fa';
+import { CHURCH_INFO } from '../lib/churchData';
+import ChurchLogo from './ChurchLogo';
 
 const Footer = () => {
-    return (
-        <footer className="bg-slate-900 pt-16 pb-8 border-t border-slate-800">
-            <div className="container mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
-                    {/* Brand & Desc */}
-                    <div>
-                        <h3 className="text-2xl font-bold mb-4">
-                            UPPER <span className="text-secondary">ROOM</span>
-                        </h3>
-                        <p className="text-gray-400 mb-6 leading-relaxed">
-                            Empowered by Spirit. United in Purpose. A vibrant, Spirit-filled Christian community rooted in the Pentecostal tradition.
-                        </p>
-                        <div className="flex space-x-4">
-                            <a href="https://www.facebook.com/profile.php?id=61582560673037" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all duration-300">
-                                <Facebook size={20} />
-                            </a>
-                            <a href="https://instagram.com/upper_room?igsh=aGFwNXJ6Nmo5MGZi" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all duration-300">
-                                <Instagram size={20} />
-                            </a>
-                            <a href="https://www.tiktok.com/@upper_room.ag?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all duration-300">
-                                <FaTiktok size={20} />
-                            </a>
-                            <a href="#" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-secondary hover:text-white transition-all duration-300">
-                                <Youtube size={20} />
-                            </a>
-                        </div>
-                    </div>
-
-                    {/* Quick Links */}
-                    <div>
-                        <h4 className="text-lg font-semibold mb-6 text-white">Quick Links</h4>
-                        <ul className="space-y-3">
-                            {['About Us', 'Ministries', 'Sermons', 'Events', 'Contact'].map((item) => (
-                                <li key={item}>
-                                    <a href="#" className="text-gray-400 hover:text-secondary transition-colors flex items-center">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-secondary mr-2"></span>
-                                        {item}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Contact Info */}
-                    <div>
-                        <h4 className="text-lg font-semibold mb-6 text-white">Contact Us</h4>
-                        <ul className="space-y-4">
-                            <li className="flex items-start text-gray-400">
-                                <MapPin className="w-5 h-5 text-secondary mr-3 mt-1 flex-shrink-0" />
-                                <span>Amasaman, Ashalaja,<br />Near K.Ofori Ltd</span>
-                            </li>
-                            <li className="flex items-center text-gray-400">
-                                <Phone className="w-5 h-5 text-secondary mr-3 flex-shrink-0" />
-                                <span>(555) 123-4567</span>
-                            </li>
-                            <li className="flex items-center text-gray-400">
-                                <Mail className="w-5 h-5 text-secondary mr-3 flex-shrink-0" />
-                                <span>info@upperroom.church</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div className="border-t border-slate-800 pt-8 text-center text-gray-500 text-sm">
-                    <p>&copy; {new Date().getFullYear()} Assemblies Of God (UPPER ROOM). All rights reserved.</p>
-                </div>
+  return (
+    <footer className="bg-surface-deep border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-5 md:px-8 pt-16 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          {/* Brand */}
+          <div className="md:col-span-5">
+            <Link to="/" className="inline-flex items-center gap-3 mb-4">
+              <ChurchLogo className="h-9 w-auto" />
+              <div>
+                <p className="font-display text-xl font-semibold text-white leading-tight">
+                  Upper <span className="text-accent">Room</span>
+                </p>
+                <p className="text-xs text-slate-400">Assemblies Of God · Ashalaja</p>
+              </div>
+            </Link>
+            <p className="text-slate-300 text-sm leading-relaxed max-w-sm mb-6">
+              Empowered by Spirit. United in Purpose. A vibrant, Spirit-filled Christian
+              community dedicated to prayer, worship, Scripture, and serving Amasaman and beyond.
+            </p>
+            <div className="flex items-center gap-3">
+              <a
+                href={CHURCH_INFO.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Upper Room on Facebook"
+                className="w-10 h-10 rounded-lg border border-white/15 flex items-center justify-center text-slate-200 hover:border-accent hover:text-accent transition-colors"
+              >
+                <Facebook size={18} />
+              </a>
+              <a
+                href={CHURCH_INFO.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Upper Room on Instagram"
+                className="w-10 h-10 rounded-lg border border-white/15 flex items-center justify-center text-slate-200 hover:border-accent hover:text-accent transition-colors"
+              >
+                <Instagram size={18} />
+              </a>
+              <a
+                href={CHURCH_INFO.social.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Upper Room on TikTok"
+                className="w-10 h-10 rounded-lg border border-white/15 flex items-center justify-center text-slate-200 hover:border-accent hover:text-accent transition-colors"
+              >
+                <FaTiktok size={17} />
+              </a>
             </div>
-        </footer>
-    );
+          </div>
+
+          {/* Explore Links */}
+          <div className="md:col-span-3">
+            <h4 className="text-sm font-semibold text-white mb-4">Explore</h4>
+            <ul className="space-y-2.5 text-sm">
+              {[
+                { label: 'About Us', to: '/about' },
+                { label: 'Services & Ministries', to: '/services' },
+                { label: 'Sermons', to: '/sermons' },
+                { label: 'Events', to: '/events' },
+                { label: 'Gallery', to: '/gallery' },
+                { label: 'Contact', to: '/contact' },
+              ].map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="text-slate-300 hover:text-accent transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div className="md:col-span-4">
+            <h4 className="text-sm font-semibold text-white mb-4">Visit & Contact</h4>
+            <ul className="space-y-3.5 text-sm text-slate-300">
+              <li className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-accent mt-1 shrink-0" />
+                <a
+                  href={CHURCH_INFO.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-accent transition-colors"
+                >
+                  {CHURCH_INFO.addressLine1}
+                  <br />
+                  {CHURCH_INFO.addressLine2}
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="w-4 h-4 text-accent shrink-0" />
+                <a
+                  href={`mailto:${CHURCH_INFO.email}`}
+                  className="hover:text-accent transition-colors break-all"
+                >
+                  {CHURCH_INFO.email}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+          <p className="tabular-nums">
+            &copy; {new Date().getFullYear()} {CHURCH_INFO.name}. All rights reserved.
+          </p>
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-accent transition-colors"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            Admin Portal
+          </Link>
+        </div>
+      </div>
+    </footer>
+  );
 };
 
 export default Footer;
