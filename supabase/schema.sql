@@ -337,12 +337,13 @@ select * from (values
 where not exists (select 1 from public.ministries);
 
 -- ----------------------------------------------------------------------------
--- 9. Grant First Admin Access (run AFTER creating your user in Supabase Auth)
+-- 9. Set Sole Admin Access (run AFTER creating the user in Supabase Auth)
 -- ----------------------------------------------------------------------------
--- Go to Authentication -> Users in your Supabase Dashboard and create your admin
--- user (for example: upperroomashalaja@gmail.com). Then run this statement:
+-- Go to Authentication -> Users in your Supabase Dashboard, remove any old
+-- users, and create upperroomashalaja@gmail.com with a strong password.
+-- Then run these two statements to ensure only that account has admin access:
 --
+-- delete from public.admin_users;
 -- insert into public.admin_users (user_id, email)
 -- select id, email from auth.users
--- where email = 'upperroomashalaja@gmail.com'
--- on conflict (user_id) do nothing;
+-- where email = 'upperroomashalaja@gmail.com';

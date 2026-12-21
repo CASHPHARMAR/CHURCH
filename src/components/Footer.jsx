@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Mail, MapPin, Lock } from 'lucide-react';
+import { Facebook, Instagram, Mail, MapPin } from 'lucide-react';
 import { FaTiktok } from 'react-icons/fa';
 import { CHURCH_INFO } from '../lib/churchData';
 import ChurchLogo from './ChurchLogo';
@@ -110,17 +110,10 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="pt-6 text-center text-xs text-slate-400">
           <p className="tabular-nums">
             &copy; {new Date().getFullYear()} {CHURCH_INFO.name}. All rights reserved.
           </p>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-accent transition-colors"
-          >
-            <Lock className="w-3.5 h-3.5" />
-            Admin Portal
-          </Link>
         </div>
       </div>
     </footer>

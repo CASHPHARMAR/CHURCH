@@ -121,15 +121,9 @@ const Navbar = () => {
             })}
             <Link
               to="/contact"
-              className="py-3 text-base font-medium border-b border-white/5 text-slate-100 hover:text-accent transition-colors"
+              className="py-3 text-base font-medium text-slate-100 hover:text-accent transition-colors"
             >
               Contact Us
-            </Link>
-            <Link
-              to="/admin"
-              className="pt-4 text-sm font-medium text-slate-400 hover:text-accent transition-colors"
-            >
-              Admin Portal
             </Link>
           </nav>
         </div>
