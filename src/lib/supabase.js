@@ -1,10 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 
+// Public client-side Supabase configuration (safe for browsers; protected by Row Level Security).
+// Environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) override these defaults.
+const DEFAULT_PUBLIC_SUPABASE_URL = 'https://yvhwlepeartirzkmspas.supabase.co';
+const DEFAULT_PUBLIC_SUPABASE_KEY = 'sb_publishable_RF_5efaY-810K8CD_oX_YQ_w-ilItdM';
+
 function normalizeSupabaseUrl(raw) {
   const value = (raw || '').trim().replace(/\/+$/, '');
   if (!value) return '';
 
-  // Gracefully convert a pasted Supabase dashboard URL into the API URL
+  // Convert a pasted Supabase dashboard URL into the API URL
   const dashboardMatch = value.match(
     /^https?:\/\/(?:www\.)?supabase\.com\/dashboard\/project\/([a-z0-9-]+)(?:\/|$)/i
   );
@@ -15,8 +20,8 @@ function normalizeSupabaseUrl(raw) {
   return value;
 }
 
-const rawUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
-const rawKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
+const rawUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || DEFAULT_PUBLIC_SUPABASE_URL;
+const rawKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || DEFAULT_PUBLIC_SUPABASE_KEY;
 
 const supabaseUrl = normalizeSupabaseUrl(rawUrl);
 const isSecretKeyMistake = rawKey.startsWith('sb_secret_');
