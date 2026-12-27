@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 
 // Public client-side Supabase configuration (safe for browsers; protected by Row Level Security).
 // Environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) override these defaults.
-const DEFAULT_PUBLIC_SUPABASE_URL = 'https://yvhwlepeartirzkmspas.supabase.co';
-const DEFAULT_PUBLIC_SUPABASE_KEY = 'sb_publishable_RF_5efaY-810K8CD_oX_YQ_w-ilItdM';
+const DEFAULT_PUBLIC_SUPABASE_URL = 'https://rukphjjpajbcgtcdqqcv.supabase.co';
+const DEFAULT_PUBLIC_SUPABASE_KEY = 'sb_publishable_36STncA80nygP2hV8tobOg_IXgEZqGy';
 
 function normalizeSupabaseUrl(raw) {
   const value = (raw || '').trim().replace(/\/+$/, '');
