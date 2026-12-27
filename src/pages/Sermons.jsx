@@ -1,6 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ArrowRight } from 'lucide-react';
+import { ArrowRight, Facebook, Instagram } from 'lucide-react';
+import { FaTiktok } from 'react-icons/fa';
+import { CHURCH_INFO, CHURCH_LOGO_URL } from '../lib/churchData';
+import LiveCountdownBanner from '../components/LiveCountdownBanner';
 
 const Sermons = () => {
   return (
@@ -19,19 +22,57 @@ const Sermons = () => {
         </div>
       </section>
 
-      <section className="py-24 md:py-32">
+      {/* Sunday Countdown / Watch Live Banner */}
+      <LiveCountdownBanner variant="sermons" />
+
+      <section className="py-24 md:py-28 bg-cream text-ink">
         <div className="max-w-2xl mx-auto px-5 md:px-8 text-center">
-          <div className="w-14 h-14 rounded-xl bg-surface border border-white/10 flex items-center justify-center mx-auto mb-6 text-accent">
-            <BookOpen className="w-6 h-6" />
+          <div className="w-20 h-20 rounded-2xl bg-white border border-cream-border shadow-sm p-1.5 flex items-center justify-center mx-auto mb-6">
+            <img
+              src={CHURCH_LOGO_URL}
+              alt="Assemblies of God Ashalaja Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <h2 className="font-display text-2xl md:text-3xl font-semibold text-white mb-4">
+          <h2 className="font-display text-2xl md:text-3xl font-semibold text-primary mb-4">
             No Sermons Posted Yet
           </h2>
-          <p className="text-slate-300 text-base leading-relaxed mb-8">
-            Our sermon archive is currently cleared. We invite you to worship with us in
-            person this Sunday or visit the Gallery for photos and videos from our
-            gatherings.
+          <p className="text-ink-muted text-base leading-relaxed mb-8">
+            Our sermon archive is currently cleared. Join us in person this Sunday, browse
+            photos and videos in our Gallery, or follow us on social media for recent clips
+            and live service moments.
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+            <a
+              href={CHURCH_INFO.social.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cream-card border border-cream-border text-sm font-medium text-primary hover:border-secondary hover:text-secondary transition-colors"
+            >
+              <Facebook className="w-4 h-4" />
+              Facebook
+            </a>
+            <a
+              href={CHURCH_INFO.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cream-card border border-cream-border text-sm font-medium text-primary hover:border-secondary hover:text-secondary transition-colors"
+            >
+              <Instagram className="w-4 h-4" />
+              Instagram
+            </a>
+            <a
+              href={CHURCH_INFO.social.tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cream-card border border-cream-border text-sm font-medium text-primary hover:border-secondary hover:text-secondary transition-colors"
+            >
+              <FaTiktok className="w-4 h-4" />
+              TikTok
+            </a>
+          </div>
+
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/services"
@@ -42,7 +83,7 @@ const Sermons = () => {
             </Link>
             <Link
               to="/gallery"
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] rounded-lg border border-white/25 text-white hover:border-accent hover:text-accent text-sm font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] rounded-lg border border-primary/25 text-primary hover:border-primary hover:bg-primary hover:text-white text-sm font-semibold transition-colors"
             >
               Visit Gallery
             </Link>

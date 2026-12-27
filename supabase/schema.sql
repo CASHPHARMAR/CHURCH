@@ -347,3 +347,104 @@ where not exists (select 1 from public.ministries);
 -- insert into public.admin_users (user_id, email)
 -- select id, email from auth.users
 -- where email = 'upperroomashalaja@gmail.com';
+
+-- ----------------------------------------------------------------------------
+-- 10. Site Settings (Announcements Banner, Sunday Countdown & Watch Live)
+-- ----------------------------------------------------------------------------
+create table if not exists public.site_settings (
+  id text primary key default 'default' check (id = 'default'),
+  announcement_enabled boolean not null default false,
+  announcement_text text not null default '' check (char_length(announcement_text) <= 240),
+  announcement_link_label text not null default '' check (char_length(announcement_link_label) <= 40),
+  announcement_link_url text not null default '' check (char_length(announcement_link_url) <= 500),
+  live_enabled boolean not null default false,
+  live_title text not null default 'Sunday Worship Service' check (char_length(live_title) <= 120),
+  live_stream_url text not null default '' check (char_length(live_stream_url) <= 500),
+  countdown_enabled boolean not null default true,
+  countdown_label text not null default 'Next Sunday Morning Worship' check (char_length(countdown_label) <= 100),
+  countdown_day integer not null default 0 check (countdown_day between 0 and 6),
+  countdown_time text not null default '10:00' check (countdown_time ~ '^([01]\d|2[0-3]):[0-5]\d$'),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_settings enable row level security;
+
+drop policy if exists "Site settings are publicly viewable" on public.site_settings;
+create policy "Site settings are publicly viewable"
+  on public.site_settings
+  for select
+  using (true);
+
+drop policy if exists "Admins can insert site settings" on public.site_settings;
+create policy "Admins can insert site settings"
+  on public.site_settings
+  for insert
+  to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "Admins can update site settings" on public.site_settings;
+create policy "Admins can update site settings"
+  on public.site_settings
+  for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "Admins can delete site settings" on public.site_settings;
+create policy "Admins can delete site settings"
+  on public.site_settings
+  for delete
+  to authenticated
+  using (public.is_admin());
+
+insert into public.site_settings (id)
+values ('default')
+on conflict (id) do nothing;
+
+-- ----------------------------------------------------------------------------
+-- 11. Church Leadership (Pastors, Elders & Ministry Heads)
+-- ----------------------------------------------------------------------------
+create table if not exists public.leaders (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 120),
+  role text not null check (char_length(role) between 1 and 100),
+  bio text not null default '' check (char_length(bio) <= 600),
+  photo_url text check (photo_url is null or char_length(photo_url) <= 1000),
+  storage_path text,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_leaders_order on public.leaders (sort_order asc, created_at asc);
+
+alter table public.leaders enable row level security;
+
+drop policy if exists "Leaders are publicly viewable" on public.leaders;
+create policy "Leaders are publicly viewable"
+  on public.leaders
+  for select
+  using (true);
+
+drop policy if exists "Admins can insert leaders" on public.leaders;
+create policy "Admins can insert leaders"
+  on public.leaders
+  for insert
+  to authenticated
+  with check (public.is_admin());
+
+drop policy if exists "Admins can update leaders" on public.leaders;
+create policy "Admins can update leaders"
+  on public.leaders
+  for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "Admins can delete leaders" on public.leaders;
+create policy "Admins can delete leaders"
+  on public.leaders
+  for delete
+  to authenticated
+  using (public.is_admin());
+
+

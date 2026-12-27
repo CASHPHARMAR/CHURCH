@@ -139,3 +139,131 @@ export function formatEventDate(dateStr) {
   }
   return { month: '', day: '', year: '', full: String(dateStr) };
 }
+
+export function isPastEvent(dateStr) {
+  if (!dateStr) return false;
+  const parts = String(dateStr).split('-');
+  if (parts.length !== 3) return false;
+  const eventEnd = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 23, 59, 59);
+  if (Number.isNaN(eventEnd.getTime())) return false;
+  return eventEnd.getTime() < Date.now();
+}
+
+export function buildGoogleCalendarUrl(event) {
+  if (!event?.event_date || !event?.title) return '#';
+  const cleanDate = String(event.event_date).replace(/-/g, '');
+  if (!/^\d{8}$/.test(cleanDate)) return '#';
+
+  // Parse optional time string like "8:00 AM" or "6:30 PM"
+  let startHour = 9;
+  let startMin = 0;
+  const timeMatch = String(event.event_time || '').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+  if (timeMatch) {
+    startHour = Number(timeMatch[1]);
+    startMin = Number(timeMatch[2] || 0);
+    const period = (timeMatch[3] || '').toUpperCase();
+    if (period === 'PM' && startHour < 12) startHour += 12;
+    if (period === 'AM' && startHour === 12) startHour = 0;
+  }
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const start = `${cleanDate}T${pad(startHour)}${pad(startMin)}00`;
+  const endHour = Math.min(23, startHour + 2);
+  const end = `${cleanDate}T${pad(endHour)}${pad(startMin)}00`;
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: event.title,
+    dates: `${start}/${end}`,
+    details: event.description || 'Assemblies Of God (Upper Room) event',
+    location: event.location || 'Amasaman, Ashalaja, Accra, Ghana',
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export const WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+export function formatTime12Hour(timeHHMM) {
+  const match = String(timeHHMM || '10:00').match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return '10:00 AM';
+  const hour24 = Number(match[1]);
+  const minute = match[2];
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${minute} ${period}`;
+}
+
+export function formatServiceScheduleLabel(dayOfWeek, timeHHMM) {
+  const dayIdx = Number(dayOfWeek);
+  const dayName = WEEKDAYS[dayIdx >= 0 && dayIdx <= 6 ? dayIdx : 0];
+  return `${dayName}s at ${formatTime12Hour(timeHHMM)} GMT`;
+}
+
+// Calculates countdown to next weekly service in Ghana time (Africa/Accra = UTC+0, no DST).
+export function getNextServiceCountdown(dayOfWeek = 0, timeHHMM = '10:00', nowMs = Date.now()) {
+  const targetDay = Number(dayOfWeek) >= 0 && Number(dayOfWeek) <= 6 ? Number(dayOfWeek) : 0;
+  const match = String(timeHHMM || '10:00').match(/^(\d{1,2}):(\d{2})$/);
+  const targetHour = match ? Math.min(23, Math.max(0, Number(match[1]))) : 10;
+  const targetMinute = match ? Math.min(59, Math.max(0, Number(match[2]))) : 0;
+
+  const now = new Date(nowMs);
+  const currentDay = now.getUTCDay();
+  const daysUntil = (targetDay - currentDay + 7) % 7;
+
+  const candidate = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() + daysUntil,
+      targetHour,
+      targetMinute,
+      0,
+      0
+    )
+  );
+
+  const serviceDurationMs = 2 * 60 * 60 * 1000; // 2-hour window
+  const diffFromCandidate = nowMs - candidate.getTime();
+
+  // If service started less than 2 hours ago, mark it as happening now
+  if (diffFromCandidate >= 0 && diffFromCandidate < serviceDurationMs) {
+    return {
+      isHappeningNow: true,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      formattedTarget: formatServiceScheduleLabel(targetDay, timeHHMM),
+    };
+  }
+
+  let nextMs = candidate.getTime();
+  if (nextMs <= nowMs) {
+    nextMs += 7 * 24 * 60 * 60 * 1000;
+  }
+
+  const remainingSeconds = Math.max(0, Math.floor((nextMs - nowMs) / 1000));
+  const days = Math.floor(remainingSeconds / 86400);
+  const hours = Math.floor((remainingSeconds % 86400) / 3600);
+  const minutes = Math.floor((remainingSeconds % 3600) / 60);
+  const seconds = remainingSeconds % 60;
+
+  return {
+    isHappeningNow: false,
+    days,
+    hours,
+    minutes,
+    seconds,
+    formattedTarget: formatServiceScheduleLabel(targetDay, timeHHMM),
+  };
+}
+

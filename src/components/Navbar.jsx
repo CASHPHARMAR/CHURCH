@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import ChurchLogo from './ChurchLogo';
 
-const NAV_LINKS = [
+const DESKTOP_NAV_LINKS = [
   { name: 'Home', path: '/' },
   { name: 'About', path: '/about' },
   { name: 'Services', path: '/services' },
-  { name: 'Sermons', path: '/sermons' },
   { name: 'Events', path: '/events' },
   { name: 'Gallery', path: '/gallery' },
+];
+
+const MOBILE_NAV_LINKS = [
+  ...DESKTOP_NAV_LINKS,
+  { name: 'Sermons', path: '/sermons' },
 ];
 
 const Navbar = () => {
@@ -36,8 +41,8 @@ const Navbar = () => {
       className={clsx(
         'fixed top-0 inset-x-0 z-50 transition-colors duration-200 border-b',
         scrolled || isOpen
-          ? 'bg-primary/95 backdrop-blur-md border-white/10'
-          : 'bg-primary/70 backdrop-blur-sm border-white/5'
+          ? 'bg-primary/95 backdrop-blur-md border-white/10 shadow-sm'
+          : 'bg-primary/75 backdrop-blur-sm border-white/5'
       )}
     >
       <div className="max-w-7xl mx-auto px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-8">
@@ -47,7 +52,7 @@ const Navbar = () => {
           className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 group"
           aria-label="Upper Room Home"
         >
-          <ChurchLogo className="h-8 md:h-9 w-auto transition-transform duration-200 group-hover:scale-105" />
+          <ChurchLogo className="w-9 h-9 md:w-10 md:h-10 transition-transform duration-200 group-hover:scale-105" />
           <span className="font-display text-lg md:text-xl font-semibold tracking-wide text-white whitespace-nowrap">
             Upper <span className="text-accent">Room</span>
           </span>
@@ -55,7 +60,7 @@ const Navbar = () => {
 
         {/* Zone 2: Clean Typography Nav Links */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => {
+          {DESKTOP_NAV_LINKS.map((link) => {
             const active = location.pathname === link.path;
             return (
               <Link
@@ -91,7 +96,7 @@ const Navbar = () => {
         {/* Mobile Toggle */}
         <button
           type="button"
-          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-white hover:bg-white/10 transition-colors"
+          className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-white hover:bg-white/10 transition-colors cursor-pointer"
           onClick={() => setIsOpen((v) => !v)}
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -100,34 +105,42 @@ const Navbar = () => {
         </button>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      {isOpen && (
-        <div className="lg:hidden bg-primary border-b border-white/10 px-6 py-6">
-          <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
-            {NAV_LINKS.map((link) => {
-              const active = location.pathname === link.path;
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  className={clsx(
-                    'py-3 text-base font-medium border-b border-white/5 transition-colors',
-                    active ? 'text-accent' : 'text-slate-100 hover:text-accent'
-                  )}
-                >
-                  {link.name}
-                </Link>
-              );
-            })}
-            <Link
-              to="/contact"
-              className="py-3 text-base font-medium text-slate-100 hover:text-accent transition-colors"
-            >
-              Contact Us
-            </Link>
-          </nav>
-        </div>
-      )}
+      {/* Animated Mobile Menu Drawer */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden bg-primary border-b border-white/10 px-6 py-5 shadow-lg"
+          >
+            <nav className="flex flex-col" aria-label="Mobile navigation">
+              {MOBILE_NAV_LINKS.map((link) => {
+                const active = location.pathname === link.path;
+                return (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    className={clsx(
+                      'py-3.5 text-base font-medium border-b border-white/5 transition-colors',
+                      active ? 'text-accent' : 'text-slate-100 hover:text-accent'
+                    )}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
+              <Link
+                to="/contact"
+                className="mt-4 inline-flex items-center justify-center py-3 rounded-lg bg-secondary hover:bg-secondary-hover text-white text-sm font-semibold transition-colors"
+              >
+                Contact Us
+              </Link>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

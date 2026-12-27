@@ -1,27 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  Lock,
   LogOut,
   Image as ImageIcon,
   Calendar,
   Clock,
   Mail,
+  Radio,
+  Users,
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
 import { useChurchData } from '../context/useChurchData';
 import { supabaseConfigError } from '../lib/supabase';
-import { CHURCH_INFO } from '../lib/churchData';
+import { CHURCH_INFO, fetchContactMessages } from '../lib/churchData';
+import ChurchLogo from '../components/ChurchLogo';
 import GalleryManager from '../components/admin/GalleryManager';
 import EventsManager from '../components/admin/EventsManager';
 import ServicesManager from '../components/admin/ServicesManager';
 import MessagesManager from '../components/admin/MessagesManager';
+import BannersManager from '../components/admin/BannersManager';
+import LeadersManager from '../components/admin/LeadersManager';
 import Button from '../components/Button';
 
 const TABS = [
   { id: 'gallery', label: 'Gallery', icon: ImageIcon },
   { id: 'events', label: 'Events', icon: Calendar },
   { id: 'services', label: 'Services', icon: Clock },
+  { id: 'leaders', label: 'Leadership', icon: Users },
+  { id: 'banners', label: 'Banners & Live', icon: Radio },
   { id: 'messages', label: 'Messages', icon: Mail },
 ];
 
@@ -31,6 +37,13 @@ const Admin = () => {
     ministries,
     events,
     gallery,
+    siteSettings,
+    setSiteSettings,
+    siteSettingsTableMissing,
+    setSiteSettingsTableMissing,
+    leaders,
+    leadersTableMissing,
+    setLeadersTableMissing,
     refreshAll,
     session,
     isAdmin,
@@ -45,6 +58,24 @@ const Admin = () => {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!session || !isAdmin || !isSupabaseConfigured) return undefined;
+    let active = true;
+    fetchContactMessages()
+      .then((msgs) => {
+        if (!active) return;
+        const unread = msgs.filter((m) => m.status === 'unread').length;
+        setUnreadCount(unread);
+      })
+      .catch(() => {
+        // Keep silent; MessagesManager surfaces any load error when opened.
+      });
+    return () => {
+      active = false;
+    };
+  }, [session, isAdmin, isSupabaseConfigured]);
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -62,7 +93,8 @@ const Admin = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-[65vh] flex items-center justify-center bg-primary">
+      <div className="min-h-[65vh] flex flex-col items-center justify-center gap-3 bg-primary">
+        <ChurchLogo className="w-12 h-12" />
         <p className="text-sm text-slate-300">Checking session...</p>
       </div>
     );
@@ -73,13 +105,19 @@ const Admin = () => {
     return (
       <div className="bg-primary min-h-[75vh] py-16 md:py-24">
         <div className="max-w-lg mx-auto px-5">
-          <div className="bg-surface border border-white/10 rounded-xl p-7 md:p-9">
-            <div className="w-11 h-11 rounded-lg bg-primary border border-white/10 flex items-center justify-center text-accent mb-5">
-              <Lock className="w-5 h-5" />
+          <div className="bg-surface border border-white/10 rounded-xl p-7 md:p-9 shadow-xl">
+            <div className="flex items-center gap-3.5 mb-6">
+              <ChurchLogo className="w-14 h-14" />
+              <div>
+                <p className="text-xs font-medium tracking-[0.14em] uppercase text-accent">
+                  Upper Room Ashalaja
+                </p>
+                <h1 className="font-display text-3xl font-semibold text-white">
+                  Admin Portal
+                </h1>
+              </div>
             </div>
-            <h1 className="font-display text-3xl font-semibold text-white mb-2">
-              Admin Portal
-            </h1>
+
             <p className="text-sm text-slate-300 mb-6 leading-relaxed">
               Sign in with your Supabase administrator account to upload gallery photos and
               videos, manage events, update service times, and read messages.
@@ -178,14 +216,17 @@ const Admin = () => {
       {/* Admin Header */}
       <section className="py-10 bg-surface-deep border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 md:px-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div>
-            <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-1">
-              Content Management
-            </p>
-            <h1 className="font-display text-3xl md:text-4xl font-semibold text-white">
-              Admin Dashboard
-            </h1>
-            <p className="text-xs text-slate-400 mt-1">Signed in as {session.user?.email}</p>
+          <div className="flex items-center gap-4">
+            <ChurchLogo className="w-14 h-14 hidden sm:inline-flex" />
+            <div>
+              <p className="text-xs font-medium tracking-[0.16em] uppercase text-accent mb-1">
+                Content Management
+              </p>
+              <h1 className="font-display text-3xl md:text-4xl font-semibold text-white">
+                Admin Dashboard
+              </h1>
+              <p className="text-xs text-slate-400 mt-1">Signed in as {session.user?.email}</p>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
@@ -206,14 +247,20 @@ const Admin = () => {
             { label: 'Gallery Photos', value: gallery.filter((g) => g.media_type === 'image').length },
             { label: 'Gallery Videos', value: gallery.filter((g) => g.media_type === 'video').length },
             { label: 'Events', value: events.length },
-            { label: 'Services', value: services.length },
+            { label: 'Unread Messages', value: unreadCount },
           ].map((stat) => (
             <div
               key={stat.label}
               className="bg-primary border border-white/10 rounded-lg px-4 py-3.5"
             >
               <p className="text-xs text-slate-400">{stat.label}</p>
-              <p className="font-display text-2xl font-semibold text-white tabular-nums mt-0.5">
+              <p
+                className={`font-display text-2xl font-semibold tabular-nums mt-0.5 ${
+                  stat.label === 'Unread Messages' && stat.value > 0
+                    ? 'text-accent'
+                    : 'text-white'
+                }`}
+              >
                 {stat.value}
               </p>
             </div>
@@ -227,12 +274,13 @@ const Admin = () => {
           {TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
+            const showUnread = tab.id === 'messages' && unreadCount > 0;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
                   active
                     ? 'bg-secondary text-white'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
@@ -240,6 +288,11 @@ const Admin = () => {
               >
                 <Icon className="w-4 h-4" />
                 {tab.label}
+                {showUnread && (
+                  <span className={active ? 'text-white/90 text-xs' : 'text-accent text-xs'}>
+                    ({unreadCount} unread)
+                  </span>
+                )}
               </button>
             );
           })}
@@ -262,7 +315,25 @@ const Admin = () => {
               onChanged={refreshAll}
             />
           )}
-          {activeTab === 'messages' && <MessagesManager />}
+          {activeTab === 'leaders' && (
+            <LeadersManager
+              leaders={leaders}
+              tableMissing={leadersTableMissing}
+              onChanged={refreshAll}
+              onTableCreated={() => setLeadersTableMissing(false)}
+            />
+          )}
+          {activeTab === 'banners' && (
+            <BannersManager
+              settings={siteSettings}
+              tableMissing={siteSettingsTableMissing}
+              onSaved={(saved) => setSiteSettings(saved)}
+              onTableCreated={() => setSiteSettingsTableMissing(false)}
+            />
+          )}
+          {activeTab === 'messages' && (
+            <MessagesManager onUnreadCountChange={setUnreadCount} />
+          )}
         </div>
       </section>
     </div>

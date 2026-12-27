@@ -12,8 +12,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand */}
           <div className="md:col-span-5">
-            <Link to="/" className="inline-flex items-center gap-3 mb-4">
-              <ChurchLogo className="h-9 w-auto" />
+            <Link to="/" className="inline-flex items-center gap-3.5 mb-4">
+              <ChurchLogo className="w-11 h-11" />
               <div>
                 <p className="font-display text-xl font-semibold text-white leading-tight">
                   Upper <span className="text-accent">Room</span>

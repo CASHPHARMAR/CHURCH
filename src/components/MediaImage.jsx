@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon } from 'lucide-react';
+import { CHURCH_LOGO_URL } from '../lib/churchData';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
 
 const MediaImage = ({ src, alt, className = '', fallbackTitle }) => {
@@ -9,13 +9,21 @@ const MediaImage = ({ src, alt, className = '', fallbackTitle }) => {
   if (!safeSrc || failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-surface via-primary to-surface-deep text-slate-300 px-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-surface via-primary to-surface-deep text-slate-200 p-6 text-center ${className}`}
         role="img"
-        aria-label={alt || fallbackTitle || 'Church media'}
+        aria-label={alt || fallbackTitle || 'Assemblies Of God Upper Room'}
       >
-        <ImageIcon className="w-7 h-7 text-accent/60 mb-2" />
+        <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white p-1 shadow-md ring-1 ring-accent/40 mb-3">
+          <img
+            src={CHURCH_LOGO_URL}
+            alt="Assemblies of God Ashalaja"
+            className="w-full h-full object-contain"
+          />
+        </div>
         {fallbackTitle && (
-          <span className="text-xs text-slate-300/80 line-clamp-2">{fallbackTitle}</span>
+          <span className="text-xs text-slate-200/90 line-clamp-2 max-w-[200px]">
+            {fallbackTitle}
+          </span>
         )}
       </div>
     );

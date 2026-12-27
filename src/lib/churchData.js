@@ -8,7 +8,10 @@ import choirImg from '../assets/images/gallery_praise_choir_1797814071346.jpg';
 import prayerNightImg from '../assets/images/gallery_prayer_night_1797814072238.jpg';
 import shidafestImg from '../assets/shidafest.jpg';
 
+export const CHURCH_LOGO_URL = '/assets/aistudio/upperroom_bcd7250f.jpeg';
+
 export const CHURCH_ASSETS = {
+  logo: CHURCH_LOGO_URL,
   heroWorship: heroWorshipImg,
   fellowship: fellowshipImg,
   historyBible: historyBibleImg,
@@ -187,6 +190,21 @@ export const DEFAULT_GALLERY = [
   },
 ];
 
+export const DEFAULT_SITE_SETTINGS = {
+  id: 'default',
+  announcement_enabled: false,
+  announcement_text: '',
+  announcement_link_label: 'View Events',
+  announcement_link_url: '/events',
+  live_enabled: false,
+  live_title: 'Sunday Worship Service — Live Now',
+  live_stream_url: CHURCH_INFO.social.facebook,
+  countdown_enabled: true,
+  countdown_label: 'Next Sunday Morning Worship',
+  countdown_day: 0,
+  countdown_time: '10:00',
+};
+
 function requireSupabase() {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error(
@@ -270,6 +288,22 @@ export async function createGalleryItem(item) {
     .select()
     .single();
   if (error) throw new Error(error.message || 'Unable to add gallery item.');
+  return data;
+}
+
+export async function updateGalleryItem(id, updates) {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('gallery_items')
+    .update({
+      title: updates.title.trim(),
+      description: (updates.description || '').trim(),
+      category: (updates.category || 'Worship').trim(),
+    })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw new Error(error.message || 'Unable to update gallery item.');
   return data;
 }
 
@@ -436,6 +470,23 @@ export async function deleteMinistry(id) {
   if (error) throw new Error(error.message || 'Unable to delete ministry.');
 }
 
+export async function updateMinistry(id, ministry) {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('ministries')
+    .update({
+      title: ministry.title.trim(),
+      description: (ministry.description || '').trim(),
+      icon_name: ministry.icon_name || 'heart',
+      sort_order: Number(ministry.sort_order) || 0,
+    })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) throw new Error(error.message || 'Unable to update ministry.');
+  return data;
+}
+
 // --- Contact Messages ---
 export async function submitContactMessage(payload) {
   const client = requireSupabase();
@@ -473,3 +524,195 @@ export async function deleteContactMessage(id) {
   const { error } = await client.from('contact_messages').delete().eq('id', id);
   if (error) throw new Error(error.message || 'Unable to delete message.');
 }
+
+// --- Site Settings (Announcements, Watch Live, Countdown) ---
+export async function fetchSiteSettings() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { settings: DEFAULT_SITE_SETTINGS, tableMissing: false };
+  }
+  const { data, error } = await supabase
+    .from('site_settings')
+    .select('*')
+    .eq('id', 'default')
+    .maybeSingle();
+
+  if (error) {
+    const msg = `${error.code || ''} ${error.message || ''}`.toLowerCase();
+    const tableMissing =
+      error.code === '42P01' ||
+      error.code === 'PGRST205' ||
+      msg.includes('could not find the table') ||
+      msg.includes('does not exist');
+    if (tableMissing) {
+      return { settings: DEFAULT_SITE_SETTINGS, tableMissing: true };
+    }
+    return { settings: DEFAULT_SITE_SETTINGS, tableMissing: false };
+  }
+
+  return {
+    settings: data ? { ...DEFAULT_SITE_SETTINGS, ...data } : DEFAULT_SITE_SETTINGS,
+    tableMissing: false,
+  };
+}
+
+export async function saveSiteSettings(updates) {
+  const client = requireSupabase();
+
+  const announcementUrl = (updates.announcement_link_url || '').trim();
+  if (announcementUrl && !isSafeMediaUrl(announcementUrl)) {
+    throw new Error('Announcement link must start with https://, http://, or / (internal page).');
+  }
+
+  const liveUrl = (updates.live_stream_url || '').trim();
+  if (liveUrl && !isSafeMediaUrl(liveUrl)) {
+    throw new Error('Live stream URL must be a valid https:// or http:// link.');
+  }
+
+  const payload = {
+    id: 'default',
+    announcement_enabled: Boolean(updates.announcement_enabled),
+    announcement_text: (updates.announcement_text || '').trim().slice(0, 240),
+    announcement_link_label: (updates.announcement_link_label || '').trim().slice(0, 40),
+    announcement_link_url: announcementUrl,
+    live_enabled: Boolean(updates.live_enabled),
+    live_title: (updates.live_title || 'Sunday Worship Service').trim().slice(0, 120),
+    live_stream_url: liveUrl,
+    countdown_enabled: Boolean(updates.countdown_enabled),
+    countdown_label: (updates.countdown_label || 'Next Sunday Morning Worship')
+      .trim()
+      .slice(0, 100),
+    countdown_day: Math.min(6, Math.max(0, Number(updates.countdown_day) || 0)),
+    countdown_time: /^([01]\d|2[0-3]):[0-5]\d$/.test(updates.countdown_time || '')
+      ? updates.countdown_time
+      : '10:00',
+    updated_at: new Date().toISOString(),
+  };
+
+  const { data, error } = await client
+    .from('site_settings')
+    .upsert(payload, { onConflict: 'id' })
+    .select()
+    .single();
+
+  if (error) {
+    const msg = `${error.code || ''} ${error.message || ''}`.toLowerCase();
+    if (
+      error.code === '42P01' ||
+      error.code === 'PGRST205' ||
+      msg.includes('could not find the table') ||
+      msg.includes('does not exist')
+    ) {
+      const err = new Error(
+        'The site_settings table has not been created in Supabase yet. Run section 10 of supabase/schema.sql in your Supabase SQL Editor first.'
+      );
+      err.code = 'TABLE_MISSING';
+      throw err;
+    }
+    throw new Error(error.message || 'Unable to save banner settings.');
+  }
+
+  return { ...DEFAULT_SITE_SETTINGS, ...data };
+}
+
+// --- Leaders (Pastors & Leadership) ---
+function isTableMissingError(error) {
+  const msg = `${error?.code || ''} ${error?.message || ''}`.toLowerCase();
+  return (
+    error?.code === '42P01' ||
+    error?.code === 'PGRST205' ||
+    msg.includes('could not find the table') ||
+    msg.includes('does not exist')
+  );
+}
+
+export async function fetchLeaders() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { leaders: [], tableMissing: false };
+  }
+  const { data, error } = await supabase
+    .from('leaders')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    if (isTableMissingError(error)) {
+      return { leaders: [], tableMissing: true };
+    }
+    return { leaders: [], tableMissing: false };
+  }
+
+  return { leaders: data || [], tableMissing: false };
+}
+
+export async function createLeader(leader) {
+  const client = requireSupabase();
+  if (leader.photo_url && !isSafeMediaUrl(leader.photo_url)) {
+    throw new Error('Please provide a valid HTTP or HTTPS photo URL.');
+  }
+  const { data, error } = await client
+    .from('leaders')
+    .insert({
+      name: leader.name.trim(),
+      role: leader.role.trim(),
+      bio: (leader.bio || '').trim(),
+      photo_url: leader.photo_url ? leader.photo_url.trim() : null,
+      storage_path: leader.storage_path || null,
+      sort_order: Number(leader.sort_order) || 0,
+    })
+    .select()
+    .single();
+  if (error) {
+    if (isTableMissingError(error)) {
+      const err = new Error(
+        'The leaders table has not been created in Supabase yet. Run section 11 of supabase/schema.sql in your Supabase SQL Editor first.'
+      );
+      err.code = 'TABLE_MISSING';
+      throw err;
+    }
+    throw new Error(error.message || 'Unable to add leader.');
+  }
+  return data;
+}
+
+export async function updateLeader(id, leader) {
+  const client = requireSupabase();
+  if (leader.photo_url && !isSafeMediaUrl(leader.photo_url)) {
+    throw new Error('Please provide a valid HTTP or HTTPS photo URL.');
+  }
+  const { data, error } = await client
+    .from('leaders')
+    .update({
+      name: leader.name.trim(),
+      role: leader.role.trim(),
+      bio: (leader.bio || '').trim(),
+      photo_url: leader.photo_url ? leader.photo_url.trim() : null,
+      storage_path: leader.storage_path || null,
+      sort_order: Number(leader.sort_order) || 0,
+    })
+    .eq('id', id)
+    .select()
+    .single();
+  if (error) {
+    if (isTableMissingError(error)) {
+      const err = new Error(
+        'The leaders table has not been created in Supabase yet. Run section 11 of supabase/schema.sql in your Supabase SQL Editor first.'
+      );
+      err.code = 'TABLE_MISSING';
+      throw err;
+    }
+    throw new Error(error.message || 'Unable to update leader.');
+  }
+  return data;
+}
+
+export async function deleteLeader(leader) {
+  const client = requireSupabase();
+  const { error } = await client.from('leaders').delete().eq('id', leader.id);
+  if (error) throw new Error(error.message || 'Unable to remove leader.');
+  if (leader.storage_path) {
+    await removeStorageFile(leader.storage_path);
+  }
+}
+
+

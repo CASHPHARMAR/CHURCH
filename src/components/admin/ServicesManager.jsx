@@ -5,6 +5,7 @@ import {
   updateService,
   deleteService,
   createMinistry,
+  updateMinistry,
   deleteMinistry,
 } from '../../lib/churchData';
 import Button from '../Button';
@@ -34,8 +35,12 @@ const ServicesManager = ({ services, ministries, onChanged }) => {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
 
   const [minForm, setMinForm] = useState(EMPTY_MINISTRY);
+  const [editingMinId, setEditingMinId] = useState(null);
   const [minSubmitting, setMinSubmitting] = useState(false);
   const [confirmMinDeleteId, setConfirmMinDeleteId] = useState(null);
+  const [minFeedback, setMinFeedback] = useState({ type: '', message: '' });
+
+  const ministryFormRef = React.useRef(null);
 
   const resetForm = () => {
     setForm(EMPTY_SERVICE);
@@ -105,20 +110,46 @@ const ServicesManager = ({ services, ministries, onChanged }) => {
     }
   };
 
-  const handleAddMinistry = async (e) => {
+  const resetMinistryForm = () => {
+    setMinForm(EMPTY_MINISTRY);
+    setEditingMinId(null);
+  };
+
+  const startEditMinistry = (ministry) => {
+    setConfirmMinDeleteId(null);
+    setEditingMinId(ministry.id);
+    setMinForm({
+      title: ministry.title || '',
+      description: ministry.description || '',
+      icon_name: ministry.icon_name || 'heart',
+      sort_order: ministry.sort_order ?? 0,
+    });
+    setMinFeedback({ type: '', message: '' });
+    ministryFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const handleSaveMinistry = async (e) => {
     e.preventDefault();
-    if (!minForm.title.trim()) return;
+    if (!minForm.title.trim()) {
+      setMinFeedback({ type: 'error', message: 'Ministry name is required.' });
+      return;
+    }
     setMinSubmitting(true);
-    setFeedback({ type: '', message: '' });
+    setMinFeedback({ type: '', message: '' });
     try {
-      await createMinistry(minForm);
-      setMinForm(EMPTY_MINISTRY);
+      if (editingMinId) {
+        await updateMinistry(editingMinId, minForm);
+        setMinFeedback({ type: 'success', message: 'Ministry updated.' });
+      } else {
+        await createMinistry(minForm);
+        setMinFeedback({ type: 'success', message: 'Ministry added.' });
+      }
+      resetMinistryForm();
       await onChanged();
-      setFeedback({ type: 'success', message: 'Ministry added.' });
     } catch (err) {
-      setFeedback({
+      setMinFeedback({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Unable to add ministry.',
+        message: err instanceof Error ? err.message : 'Unable to save ministry.',
       });
     } finally {
       setMinSubmitting(false);
@@ -126,13 +157,15 @@ const ServicesManager = ({ services, ministries, onChanged }) => {
   };
 
   const handleDeleteMinistry = async (id) => {
+    setMinFeedback({ type: '', message: '' });
     try {
       await deleteMinistry(id);
       setConfirmMinDeleteId(null);
+      if (editingMinId === id) resetMinistryForm();
       await onChanged();
-      setFeedback({ type: 'success', message: 'Ministry removed.' });
+      setMinFeedback({ type: 'success', message: 'Ministry removed.' });
     } catch (err) {
-      setFeedback({
+      setMinFeedback({
         type: 'error',
         message: err instanceof Error ? err.message : 'Unable to delete ministry.',
       });
@@ -357,58 +390,115 @@ const ServicesManager = ({ services, ministries, onChanged }) => {
 
       {/* Ministries Section */}
       <div className="pt-8 border-t border-white/10 space-y-6">
-        <h3 className="font-display text-xl font-semibold text-white">Ministries</h3>
-        <form
-          onSubmit={handleAddMinistry}
-          className="bg-surface border border-white/10 rounded-xl p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
-        >
-          <div className="md:col-span-3">
-            <label className="block text-xs font-medium text-slate-300 mb-2">
-              Ministry Name
-            </label>
-            <input
-              type="text"
-              required
-              maxLength={100}
-              value={minForm.title}
-              onChange={(e) => setMinForm({ ...minForm, title: e.target.value })}
-              placeholder="Choir / Ushers"
-              className="w-full bg-primary border border-white/15 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-accent"
-            />
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="font-display text-xl font-semibold text-white">Ministries</h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Add, edit, or reorder ministries shown on the Services page.
+            </p>
           </div>
-          <div className="md:col-span-5">
-            <label className="block text-xs font-medium text-slate-300 mb-2">
-              Description
-            </label>
-            <input
-              type="text"
-              maxLength={300}
-              value={minForm.description}
-              onChange={(e) => setMinForm({ ...minForm, description: e.target.value })}
-              placeholder="Short summary of this ministry."
-              className="w-full bg-primary border border-white/15 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-accent"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="block text-xs font-medium text-slate-300 mb-2">Icon</label>
-            <select
-              value={minForm.icon_name}
-              onChange={(e) => setMinForm({ ...minForm, icon_name: e.target.value })}
-              className="w-full bg-primary border border-white/15 rounded-lg px-3 py-2.5 text-sm text-white focus:border-accent"
+          {editingMinId && (
+            <button
+              type="button"
+              onClick={resetMinistryForm}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white cursor-pointer"
             >
-              <option value="heart">Heart</option>
-              <option value="users">People</option>
-              <option value="music">Music</option>
-              <option value="book">Bible</option>
-              <option value="globe">Outreach</option>
-              <option value="sparkles">Praise</option>
-            </select>
+              <X className="w-4 h-4" />
+              Cancel Edit
+            </button>
+          )}
+        </div>
+
+        {minFeedback.message && (
+          <div
+            role="status"
+            className={`flex items-start gap-2.5 p-3.5 rounded-lg text-sm border ${
+              minFeedback.type === 'success'
+                ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-100'
+                : 'bg-red-950/50 border-red-500/40 text-red-100'
+            }`}
+          >
+            {minFeedback.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            )}
+            <span>{minFeedback.message}</span>
           </div>
-          <div className="md:col-span-2">
-            <Button type="submit" disabled={minSubmitting} className="w-full">
-              <Plus className="w-4 h-4" />
-              Add
-            </Button>
+        )}
+
+        <form
+          ref={ministryFormRef}
+          onSubmit={handleSaveMinistry}
+          className={`bg-surface border rounded-xl p-6 space-y-4 ${
+            editingMinId ? 'border-accent/50' : 'border-white/10'
+          }`}
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent">
+            {editingMinId ? 'Editing Ministry' : 'Add New Ministry'}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div className="md:col-span-3">
+              <label className="block text-xs font-medium text-slate-300 mb-2">
+                Ministry Name
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={100}
+                value={minForm.title}
+                onChange={(e) => setMinForm({ ...minForm, title: e.target.value })}
+                placeholder="Choir / Ushers"
+                className="w-full bg-primary border border-white/15 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-accent"
+              />
+            </div>
+            <div className="md:col-span-4">
+              <label className="block text-xs font-medium text-slate-300 mb-2">
+                Description
+              </label>
+              <input
+                type="text"
+                maxLength={300}
+                value={minForm.description}
+                onChange={(e) => setMinForm({ ...minForm, description: e.target.value })}
+                placeholder="Short summary of this ministry."
+                className="w-full bg-primary border border-white/15 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-accent"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-slate-300 mb-2">Icon</label>
+              <select
+                value={minForm.icon_name}
+                onChange={(e) => setMinForm({ ...minForm, icon_name: e.target.value })}
+                className="w-full bg-primary border border-white/15 rounded-lg px-3 py-2.5 text-sm text-white focus:border-accent"
+              >
+                <option value="heart">Heart</option>
+                <option value="users">People</option>
+                <option value="music">Music</option>
+                <option value="book">Bible</option>
+                <option value="globe">Outreach</option>
+                <option value="sparkles">Praise</option>
+              </select>
+            </div>
+            <div className="md:col-span-1">
+              <label className="block text-xs font-medium text-slate-300 mb-2">Order</label>
+              <input
+                type="number"
+                min={0}
+                max={999}
+                value={minForm.sort_order}
+                onChange={(e) =>
+                  setMinForm({ ...minForm, sort_order: Number(e.target.value) })
+                }
+                className="w-full bg-primary border border-white/15 rounded-lg px-3 py-2.5 text-sm text-white tabular-nums focus:border-accent"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Button type="submit" disabled={minSubmitting} className="w-full">
+                {editingMinId ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                {minSubmitting ? 'Saving...' : editingMinId ? 'Save' : 'Add'}
+              </Button>
+            </div>
           </div>
         </form>
 
@@ -416,10 +506,12 @@ const ServicesManager = ({ services, ministries, onChanged }) => {
           {ministries.map((m) => (
             <div
               key={m.id}
-              className="bg-surface border border-white/10 rounded-xl p-4 flex items-center justify-between gap-4"
+              className={`bg-surface border rounded-xl p-4 flex items-center justify-between gap-4 ${
+                editingMinId === m.id ? 'border-accent/60' : 'border-white/10'
+              }`}
             >
               <div className="min-w-0">
-                <h4 className="text-sm font-semibold text-white">{m.title}</h4>
+                <h4 className="text-sm font-semibold text-white truncate">{m.title}</h4>
                 <p className="text-xs text-slate-400 truncate mt-0.5">{m.description}</p>
               </div>
               {confirmMinDeleteId === m.id ? (
@@ -440,13 +532,24 @@ const ServicesManager = ({ services, ministries, onChanged }) => {
                   </Button>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmMinDeleteId(m.id)}
-                  className="text-xs text-red-300 hover:text-white hover:bg-red-600/80 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer shrink-0"
-                >
-                  Delete
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => startEditMinistry(m)}
+                    className="inline-flex items-center gap-1 text-xs text-slate-200 hover:text-accent hover:bg-white/5 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmMinDeleteId(m.id)}
+                    className="inline-flex items-center gap-1 text-xs text-red-300 hover:text-white hover:bg-red-600/80 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
+                  </button>
+                </div>
               )}
             </div>
           ))}
