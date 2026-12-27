@@ -23,10 +23,21 @@ const Contact = () => {
   });
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState({ type: '', message: '' });
+  const [honeypot, setHoneypot] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus({ type: '', message: '' });
+
+    // Honeypot: humans never see or fill this field; bots that do are dropped silently.
+    if (honeypot.trim()) {
+      setForm({ first_name: '', last_name: '', email: '', message: '' });
+      setStatus({
+        type: 'success',
+        message: 'Thank you for reaching out. Our church team has received your message.',
+      });
+      return;
+    }
 
     if (
       !form.first_name.trim() ||
@@ -109,6 +120,20 @@ const Contact = () => {
                 onSubmit={handleSubmit}
                 className="bg-cream-card border border-cream-border rounded-xl p-7 md:p-9 shadow-sm space-y-6"
               >
+                {/* Honeypot field (offscreen, aria-hidden) to trap spam bots */}
+                <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                  <label>
+                    Website
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
+                  </label>
+                </div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <h2 className="font-display text-2xl font-semibold text-primary">
                     Send a Message
